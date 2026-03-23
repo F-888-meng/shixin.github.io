@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="释心">
+    <meta name="theme-color" content="#f5f3f0">
+    <title>释心 · 圣多娜释放法</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #faf8f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', system-ui, monospace;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* 启动画面 */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #faf8f5;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.5s ease;
+        }
+        .splash-screen.fade-out { opacity: 0; visibility: hidden; }
+        .splash-icon {
+            width: 80px;
+            height: 80px;
+            background: #2c241f;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+        .splash-title { font-size: 1.3rem; font-weight: 400; color: #3a2c2a; margin-top: 1rem; letter-spacing: 2px; }
+        .splash-subtitle { font-size: 0.65rem; color: #bcafa2; margin-top: 0.3rem; }
+
+        /* 主内容 */
+        .main-content { opacity: 0; transition: opacity 0.4s; }
+        .main-content.visible { opacity: 1; }
+
+        /* 头部 - 纯黑圆圈 */
+        .cat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e8e2da;
+        }
+        .cat-icon {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .circle-icon {
+            width: 42px;
+            height: 42px;
+            background: #2c241f;
+            border-radius: 50%;
+        }
+        .cat-text h1 { font-size: 1rem; font-weight: 500; color: #2c241f; letter-spacing: 1px; }
+        .cat-text p { font-size: 0.55rem; color: #bcafa2; }
+        .new-event-btn {
+            background: none;
+            border: 1px solid #e0d8d0;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            color: #7c5e4a;
+            cursor: pointer;
+        }
+
+        /* 分类栏 */
+        .category-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            flex: 1;
+            scrollbar-width: none;
+        }
+        .category-filter::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            background: none;
+            border: 1px solid #e0d8d0;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            color: #9b8a7a;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .filter-chip.active {
+            background: #2c241f;
+            border-color: #2c241f;
+            color: white;
+        }
+        .manage-cat-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+            color: #bcafa2;
+        }
+
+        /* 事件卡片 */
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .event-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 0.9rem;
+            border: 1px solid #ece5dd;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .event-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: currentColor;
+        }
+        .event-card.completed { opacity: 0.6; background: #faf8f5; }
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.4rem;
+        }
+        .event-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2c241f;
+            flex: 1;
+        }
+        .event-cat-name {
+            font-size: 0.55rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            background: #f3efe8;
+            color: #9b8a7a;
+            margin-left: 0.5rem;
+            cursor: pointer;
+        }
+        .event-preview {
+            font-size: 0.65rem;
+            color: #bcafa2;
+            margin: 0.4rem 0;
+            display: flex;
+            gap: 0.8rem;
+        }
+        .event-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #f0eae3;
+        }
+        .btn-small {
+            padding: 0.2rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.6rem;
+            border: none;
+            background: #f3efe8;
+            cursor: pointer;
+            color: #7c5e4a;
+        }
+        .btn-small.primary { background: #2c241f; color: white; }
+        .btn-small.icon-only {
+            background: none;
+            padding: 0.2rem 0.3rem;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem 1.5rem 0 0;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.2rem;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2c241f;
+        }
+        .modal-header button { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #bcafa2; }
+
+        /* 分类管理 */
+        .cat-manage-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+        .cat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.6rem;
+            border-bottom: 1px solid #f0eae3;
+        }
+        .cat-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid #e0d8d0;
+            cursor: pointer;
+        }
+        .cat-name { flex: 1; font-size: 0.8rem; color: #2c241f; }
+        .cat-actions button {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.2rem;
+            color: #bcafa2;
+        }
+        .add-cat-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f0eae3;
+        }
+        .add-cat-form input { flex: 1; padding: 0.5rem; border: 1px solid #ece5dd; border-radius: 2rem; font-size: 0.75rem; min-width: 120px; }
+        .color-preview {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #e0d8d0;
+            cursor: pointer;
+        }
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0 0 0;
+            width: 100%;
+        }
+        .palette-color {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid #e0d8d0;
+            transition: transform 0.1s;
+        }
+        .palette-color:active { transform: scale(0.9); }
+
+        /* 情绪选择器 */
+        .emotion-category { margin-bottom: 1.2rem; }
+        .category-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            padding-left: 0.3rem;
+            border-left: 3px solid;
+        }
+        .emotion-bubbles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .emotion-bubble {
+            background: #f3efe8;
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            color: #5e4a38;
+            cursor: pointer;
+            border: none;
+            transition: all 0.1s;
+        }
+        .emotion-bubble.selected {
+            background: #2c241f;
+            color: white;
+        }
+        .custom-feeling { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
+        .custom-feeling input {
+            flex: 1;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid #ece5dd;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            background: white;
+        }
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin: 0.8rem 0;
+            padding: 0.5rem;
+            background: #fef8ef;
+            border-radius: 1rem;
+        }
+        .tag {
+            background: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.65rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: #7c5e4a;
+        }
+        .tag button { background: none; border: none; color: #d4a58c; cursor: pointer; }
+
+        .release-grid { display: flex; flex-direction: column; gap: 0.5rem; max-height: 280px; overflow-y: auto; }
+        .release-bubble {
+            background: #f3efe8;
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            transition: all 0.1s;
+        }
+        .release-bubble.selected { background: #2c241f; color: white; }
+        .time-options { margin: 1rem 0; padding: 0.8rem; background: #fef8ef; border-radius: 1rem; }
+        .time-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+        .time-btn {
+            background: white;
+            border: 1px solid #ece5dd;
+            padding: 0.3rem 0.7rem;
+            border-radius: 1.2rem;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+        .time-btn.selected { background: #2c241f; color: white; border-color: #2c241f; }
+        .btn-full {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 2rem;
+            border: none;
+            font-weight: 500;
+            margin-top: 0.6rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-primary { background: #2c241f; color: white; }
+        .btn-secondary { background: #f3efe8; color: #7c5e4a; }
+        .btn-warning { background: #fef8ef; color: #cdb38c; }
+        .three-choices {
+            display: flex;
+            gap: 0.5rem;
+            margin: 0.8rem 0;
+        }
+        .choice-btn {
+            flex: 1;
+            background: #f3efe8;
+            border: 1px solid #ece5dd;
+            padding: 0.5rem 0.2rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            color: #5e4a38;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.1s;
+        }
+        .choice-btn.selected {
+            background: #2c241f;
+            color: white;
+            border-color: #2c241f;
+        }
+        textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            border: 1px solid #ece5dd;
+            font-family: inherit;
+            font-size: 0.8rem;
+            resize: vertical;
+            background: white;
+        }
+        .remain-card { background: #fef8ef; border-radius: 1rem; padding: 0.8rem; text-align: center; margin-bottom: 1rem; }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem;
+            border-top: 1px solid #ece5dd;
+            max-width: 500px;
+            width: 100%;
+        }
+        .nav-item {
+            text-align: center;
+            flex: 1;
+            padding: 0.2rem;
+            color: #bcafa2;
+            font-size: 0.6rem;
+            cursor: pointer;
+        }
+        .nav-item.active { color: #2c241f; }
+        .nav-icon { font-size: 1.2rem; display: block; margin-bottom: 0.1rem; }
+
+        /* 历史记录 */
+        .history-item {
+            background: white;
+            border-radius: 0.8rem;
+            padding: 0.6rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.65rem;
+            border: 1px solid #ece5dd;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #bcafa2;
+        }
+        .animation-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2000; }
+        .bird-animation {
+            position: fixed;
+            bottom: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            animation: flyAway 0.6s ease-out forwards;
+        }
+        @keyframes flyAway {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(80%) translateY(-80px); }
+        }
+
+        /* 烟花画布 */
+        .fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+        }
+    </style>
+</head>
+<body>
+<div class="splash-screen" id="splashScreen">
+    <div class="splash-icon"></div>
+    <div class="splash-title">释心</div>
+    <div class="splash-subtitle">圣多娜释放法</div>
+</div>
+
+<div class="main-content" id="mainContent">
+    <div class="app-container">
+        <div class="cat-header">
+            <div class="cat-icon">
+                <div class="circle-icon"></div>
+                <div class="cat-text">
+                    <h1>释心</h1>
+                    <p>圣多娜释放法</p>
+                </div>
+            </div>
+            <button class="new-event-btn" id="newEventBtn">+ 新事件</button>
+        </div>
+
+        <!-- 分类栏 -->
+        <div class="category-bar">
+            <div class="category-filter" id="categoryFilter"></div>
+            <button class="manage-cat-btn" id="manageCatBtn">⚙️</button>
+        </div>
+
+        <div id="eventsContainer" class="events-list"></div>
+        <div id="historyContainer" style="display: none;">
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" data-tab="events"><span class="nav-icon">📋</span><span>事件</span></div>
+        <div class="nav-item" data-tab="history"><span class="nav-icon">🕊️</span><span>记录</span></div>
+    </div>
+
+    <div id="eventModal" class="modal"><div class="modal-content" id="modalContent"></div></div>
+    <div id="catManageModal" class="modal"><div class="modal-content" id="catManageContent"></div></div>
+    <div id="animationContainer" class="animation-overlay"></div>
+</div>
+
+<script>
+    // ---------- 预设颜色 ----------
+    const PRESET_COLORS = [
+        "#e07c4c", "#e09d9d", "#8fbc8f", "#cdb38c", "#9b8ab0",
+        "#6c91b2", "#e5b85b", "#b5a3a3", "#9e7b5e", "#6a9fb5"
+    ];
+
+    // ---------- 情绪分类与颜色 ----------
+    const CATEGORY_COLORS = [
+        "#6c5b7b", "#c06c84", "#f8b195", "#f67280", "#c06c84",
+        "#355c7d", "#6c5b7b", "#99b898", "#fecea8"
+    ];
+    const CATEGORY_NAMES = [
+        "万念俱灰/冷漠 Apathy",
+        "痛苦 Grief",
+        "恐惧 Fear",
+        "贪求 Lust",
+        "愤怒 Anger",
+        "自尊自傲 Pride",
+        "无畏 Courageousness",
+        "接纳 Acceptance",
+        "平和 Peace"
+    ];
+    const EMOTION_CATEGORIES = [
+        { name: CATEGORY_NAMES[0], emotions: ["无聊", "不能赢", "草率", "冷淡", "与世隔绝", "心如死灰", "被击败/受挫", "抑郁", "泄气", "凄凉/孤独", "绝望", "气愤", "幻想破灭", "死定了", "精疲力竭", "失败", "健忘", "徒劳", "放弃", "麻木不仁", "缺乏幽默感", "我不在乎"], color: CATEGORY_COLORS[0] },
+        { name: CATEGORY_NAMES[1], emotions: ["被抛弃", "被辱骂", "被指责", "极度痛苦", "羞愧", "被背叛", "忧郁", "被欺骗", "绝望", "失望", "心烦意乱", "尴尬", "被遗忘", "内疚", "心碎", "心痛", "沮丧", "无助", "受伤/痛苦", "没有希望", "信心不足", "我做不到"], color: CATEGORY_COLORS[1] },
+        { name: CATEGORY_NAMES[2], emotions: ["焦急", "忧虑", "谨慎/慎重", "冒冷汗", "胆小/怯懦", "戒备", "不信任", "怀疑", "畏惧", "窘迫/尴尬", "回避", "不祥的预感", "狂乱", "犹豫不决", "惊骇", "歇斯底里", "拘束", "没有把握/保障", "不理智", "被忽视", "信心不足", "伤心欲绝", "偏执/过度焦虑"], color: CATEGORY_COLORS[2] },
+        { name: CATEGORY_NAMES[3], emotions: ["放纵", "期待/期望", "迫不及待", "强迫", "渴望", "苛求", "不诚实/欺诈", "奋发努力", "羡慕/忌妒", "剥削/压榨", "过分迷恋", "疯狂/狂乱", "懊恼/未满足", "贪食", "贪婪", "囤积", "饥饿", "我想要...", "要是就好了", "好色", "偏执/过度焦虑"], color: CATEGORY_COLORS[3] },
+        { name: CATEGORY_NAMES[4], emotions: ["生硬粗暴", "好斗", "恼怒", "好争论", "挑衅", "怒火中烧", "幽怨", "刻薄/讥讽", "反抗", "严苛", "引起破坏", "疯狂/狂乱", "凶猛", "懊丧", "大为生气/十分恼火", "狂怒", "残酷", "憎恨", "恶心", "不耐烦", "故意", "急躁", "复仇", "愤愤不平", "暴怒", "麻痹的", "喜怒无常", "孤僻的"], color: CATEGORY_COLORS[4] },
+        { name: CATEGORY_NAMES[5], emotions: ["无可指责", "超然离群", "傲慢", "固执己见", "自夸", "无聊", "油腔滑调", "封闭的", "自满", "自信", "轻蔑", "暴躁", "爱挑剔的", "教条主义", "假谦虚", "伪善", "沾沾自喜/幸灾乐祸", "高傲", "紧张", "冷冰冰的", "善于操纵别人"], color: CATEGORY_COLORS[5] },
+        { name: CATEGORY_NAMES[6], emotions: ["勇于冒险", "警觉", "活泼", "胸有成竹", "有中心的", "肯定/有把握", "快乐", "思路清晰", "有能力的人", "有创造力", "勇敢", "果断", "有活力", "热切的", "热情的", "欢欣", "探究/研究", "灵活性的", "谨慎", "慷慨"], color: CATEGORY_COLORS[6] },
+        { name: CATEGORY_NAMES[7], emotions: ["丰盛", "感激", "平衡", "美丽", "天真烂漫", "同情/怜悯/慈悲", "为（他人）着想", "高兴/欣喜", "同情/怜悯", "欣然接受", "有爱心的", "共鸣", "充实/丰富", "一切都很好", "友爱的", "圆满", "温和", "热情洋溢", "和蔼/仁慈", "和谐", "和睦", "合拍"], color: CATEGORY_COLORS[7] },
+        { name: CATEGORY_NAMES[8], emotions: ["不老的", "知晓", "存在", "无止境", "平静", "完全", "不朽", "自由", "满足", "热情", "有信心", "轻松", "一体", "完美", "纯净", "宁静", "空间", "永恒", "安宁", "无限制", "完整"], color: CATEGORY_COLORS[8] }
+    ];
+
+    const WANT_OPTIONS = [
+        { name: "想要安全感/可靠/生存", feeling: "想要安全感/可靠/生存" },
+        { name: "想要被认可", feeling: "想要被认可" },
+        { name: "想要控制", feeling: "想要控制" }
+    ];
+
+    // ---------- 全局变量 ----------
+    let categories = [];
+    let currentCategoryFilter = "all";
+    let events = [];
+    let releaseHistory = [];
+    let autoReleaseTimers = [];
+    let currentEditingEvent = null;
+    let tempSelectedFeelings = [];
+    let tempReleaseSelection = [];
+    let currentTab = "events";
+
+    // ---------- 初始化与存储 ----------
+    function initCategories() {
+        const saved = localStorage.getItem("custom_categories");
+        if (saved) {
+            try { categories = JSON.parse(saved); } catch(e) { categories = []; }
+        }
+        if (!categories.length) {
+            categories = [
+                { id: "work", name: "工作", color: "#e07c4c" },
+                { id: "love", name: "情感", color: "#e09d9d" },
+                { id: "self", name: "自我", color: "#8fbc8f" },
+                { id: "family", name: "家庭", color: "#cdb38c" },
+                { id: "growth", name: "成长", color: "#9b8ab0" }
+            ];
+            saveCategories();
+        }
+    }
+    function saveCategories() { localStorage.setItem("custom_categories", JSON.stringify(categories)); }
+
+    function loadEvents() {
+        const saved = localStorage.getItem("cat_events_final2");
+        if (saved) { try { events = JSON.parse(saved); } catch(e) { events = []; } }
+        events.forEach(e => { if (!e.categoryId) e.categoryId = categories[0]?.id || "work"; });
+    }
+    function saveEvents() { localStorage.setItem("cat_events_final2", JSON.stringify(events)); }
+
+    function loadHistory() {
+        const hist = localStorage.getItem("cat_history_final2");
+        if (hist) { try { releaseHistory = JSON.parse(hist); } catch(e) { releaseHistory = []; } }
+    }
+    function saveHistory() { localStorage.setItem("cat_history_final2", JSON.stringify(releaseHistory.slice(0, 80))); }
+
+    // ---------- 自动释放管理 ----------
+    function loadAutoReleaseTasks() {
+        const saved = localStorage.getItem("auto_release_tasks");
+        if (saved) {
+            try {
+                const tasks = JSON.parse(saved);
+                tasks.forEach(task => {
+                    const remaining = task.expireTime - Date.now();
+                    if (remaining > 0) {
+                        const timerId = setTimeout(() => autoReleaseFeelings(task.eventId), remaining);
+                        autoReleaseTimers.push({ id: timerId, eventId: task.eventId });
+                    } else {
+                        autoReleaseFeelings(task.eventId);
+                    }
+                });
+            } catch(e) {}
+        }
+    }
+    function saveAutoReleaseTask(eventId, minutes) {
+        const expireTime = Date.now() + minutes * 60 * 1000;
+        const tasks = JSON.parse(localStorage.getItem("auto_release_tasks") || "[]");
+        tasks.push({ eventId, expireTime });
+        localStorage.setItem("auto_release_tasks", JSON.stringify(tasks));
+        const timerId = setTimeout(() => autoReleaseFeelings(eventId), minutes * 60 * 1000);
+        autoReleaseTimers.push({ id: timerId, eventId });
+    }
+    function clearAutoReleaseTask(eventId) {
+        const timers = autoReleaseTimers.filter(t => t.eventId === eventId);
+        timers.forEach(t => clearTimeout(t.id));
+        autoReleaseTimers = autoReleaseTimers.filter(t => t.eventId !== eventId);
+        const tasks = JSON.parse(localStorage.getItem("auto_release_tasks") || "[]");
+        const newTasks = tasks.filter(t => t.eventId !== eventId);
+        localStorage.setItem("auto_release_tasks", JSON.stringify(newTasks));
+    }
+    function autoReleaseFeelings(eventId) {
+        const event = events.find(e => e.id === eventId);
+        if (!event || event.pendingFeelings.length === 0) return;
+        const released = [...event.pendingFeelings];
+        const remained = [];
+        addReleaseRecord(event.id, event.description, released, remained);
+        event.releasedFeelings.push(...released);
+        event.pendingFeelings = remained;
+        event.completed = true;
+        saveEvents();
+        renderEventsList();
+        alert(`🕊️ 时间到了！「${event.description?.substring(0, 30)}」中的情绪已自动放飞`);
+        clearAutoReleaseTask(eventId);
+    }
+
+    // ---------- 动画与记录 ----------
+    function showFireworks() {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'fireworks-canvas';
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const colors = ['#ff6b6b', '#ffb86b', '#f8f8f2', '#50fa7b', '#ff79c6', '#bd93f9'];
+        function createExplosion(x, y) {
+            const particleCount = 50 + Math.random() * 30;
+            for (let i = 0; i < particleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                particles.push({ x, y, vx, vy, life: 1, color: colors[Math.floor(Math.random() * colors.length)], size: Math.random() * 3 + 2 });
+            }
+        }
+        const centerX = canvas.width / 2, centerY = canvas.height / 2;
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => createExplosion(centerX + (Math.random() - 0.5) * 100, centerY + (Math.random() - 0.5) * 100), i * 150);
+        }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let allDead = true;
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life -= 0.02;
+                if (p.life <= 0) { particles.splice(i, 1); i--; continue; }
+                allDead = false;
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            }
+            if (!allDead) requestAnimationFrame(animate);
+            else canvas.remove();
+        }
+        animate();
+    }
+    function playReleaseAnimation() {
+        const d = document.createElement("div");
+        d.className = "bird-animation";
+        d.innerHTML = "🕊️";
+        document.getElementById("animationContainer").appendChild(d);
+        setTimeout(() => d.remove(), 600);
+    }
+    function addReleaseRecord(eventId, desc, released, remained) {
+        releaseHistory.unshift({ id: Date.now(), date: new Date().toLocaleString(), description: desc?.substring(0, 50) || "", released, remained });
+        saveHistory();
+        renderHistoryList();
+        if (released.length) playReleaseAnimation();
+        if (remained.length === 0) {
+            clearAutoReleaseTask(eventId);
+            setTimeout(() => showFireworks(), 200);
+        }
+    }
+
+    // ---------- 事件操作 ----------
+    function createNewEvent() {
+        let defaultCat = categories[0]?.id || "work";
+        if (currentCategoryFilter !== "all") {
+            const filterCat = categories.find(c => c.id === currentCategoryFilter);
+            if (filterCat) defaultCat = filterCat.id;
+        }
+        const newEvent = {
+            id: Date.now().toString(),
+            description: "",
+            categoryId: defaultCat,
+            pendingFeelings: [],
+            releasedFeelings: [],
+            createdAt: Date.now(),
+            completed: false
+        };
+        events.unshift(newEvent);
+        saveEvents();
+        openEventModal(newEvent, "description");
+        renderEventsList();
+        renderCategoryFilter();
+    }
+    function changeEventCategory(eventId, newCategoryId) {
+        const event = events.find(e => e.id === eventId);
+        if (event) {
+            event.categoryId = newCategoryId;
+            saveEvents();
+            renderEventsList();
+        }
+    }
+    function deleteEvent(eventId) {
+        if (confirm("删除事件？")) {
+            clearAutoReleaseTask(eventId);
+            events = events.filter(e => e.id !== eventId);
+            saveEvents();
+            renderEventsList();
+        }
+    }
+
+    // ---------- 模态框渲染 ----------
+    function openEventModal(event, step = "description") {
+        currentEditingEvent = event;
+        tempSelectedFeelings = [...event.pendingFeelings];
+        tempReleaseSelection = [...event.pendingFeelings];
+        renderModalByStep(step);
+        document.getElementById("eventModal").classList.add("active");
+    }
+    function closeModal() {
+        document.getElementById("eventModal").classList.remove("active");
+        currentEditingEvent = null;
+    }
+
+    function renderModalByStep(step) {
+        if (!currentEditingEvent) return;
+        const mc = document.getElementById("modalContent");
+        if (step === "description") {
+            mc.innerHTML = `
+                <div class="modal-header"><span>📝 你想释放什么？</span><button onclick="closeModal()">✕</button></div>
+                <textarea id="eventDesc" rows="2" placeholder="轻轻诉说...">${escapeHtml(currentEditingEvent.description)}</textarea>
+                <div class="category-selector" style="margin: 1rem 0;">
+                    <div style="font-size:0.7rem; margin-bottom:0.5rem; color:#bcafa2;">选择分类</div>
+                    <div id="catSelectList" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                </div>
+                <div style="display: flex; gap: 0.6rem; margin-top: 1rem;">
+                    <button class="btn-full btn-primary" id="saveDescBtn" style="flex:1;">继续</button>
+                    <button class="btn-full btn-secondary" id="directReleaseBtn" style="flex:1;">直接释放</button>
+                </div>
+            `;
+            const catList = document.getElementById("catSelectList");
+            catList.innerHTML = categories.map(cat => `
+                <button class="filter-chip ${currentEditingEvent.categoryId === cat.id ? 'active' : ''}" data-cat="${cat.id}" style="border-color:${cat.color}; color:${cat.color}; background:${currentEditingEvent.categoryId === cat.id ? cat.color : 'none'}; color:${currentEditingEvent.categoryId === cat.id ? 'white' : cat.color}">${cat.name}</button>
+            `).join("");
+            catList.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+                currentEditingEvent.categoryId = btn.dataset.cat;
+                renderModalByStep("description");
+            }));
+            document.getElementById("saveDescBtn")?.addEventListener("click", () => {
+                const desc = document.getElementById("eventDesc").value.trim();
+                if (!desc) { alert("请描述事件"); return; }
+                currentEditingEvent.description = desc;
+                saveEvents();
+                renderModalByStep("selectFeelings");
+            });
+            document.getElementById("directReleaseBtn")?.addEventListener("click", () => {
+                currentEditingEvent.description = "";
+                saveEvents();
+                renderModalByStep("selectFeelings");
+            });
+        }
+        else if (step === "selectFeelings") {
+            let catsHtml = "";
+            for (let i = 0; i < EMOTION_CATEGORIES.length; i++) {
+                const cat = EMOTION_CATEGORIES[i];
+                const bubbles = cat.emotions.map(em => `<button class="emotion-bubble ${tempSelectedFeelings.includes(em) ? 'selected' : ''}" data-emotion="${escapeHtml(em)}">${escapeHtml(em)}</button>`).join("");
+                catsHtml += `<div class="emotion-category"><div class="category-title" style="color:${cat.color}; border-left-color:${cat.color};">${cat.name}</div><div class="emotion-bubbles">${bubbles}</div></div>`;
+            }
+            const selectedHtml = tempSelectedFeelings.length ? `<div class="selected-tags">${tempSelectedFeelings.map(f => `<span class="tag">${escapeHtml(f)} <button class="remove-feeling" data-feeling="${escapeHtml(f)}">✕</button></span>`).join("")}</div>` : '<div class="selected-tags">点击上方选择感受</div>';
+            const choicesHtml = `<div class="three-choices">${WANT_OPTIONS.map(opt => {
+                const isSelected = tempSelectedFeelings.includes(opt.feeling);
+                return `<div class="choice-btn ${isSelected ? 'selected' : ''}" data-want="${escapeHtml(opt.feeling)}">${opt.name}</div>`;
+            }).join("")}</div>`;
+            mc.innerHTML = `
+                <div class="modal-header"><span>此刻的感受</span><button onclick="closeModal()">✕</button></div>
+                <div class="custom-feeling"><input id="customInput" placeholder="自定义感受"><button class="btn-small primary" id="addCustom">添加</button></div>
+                ${choicesHtml}
+                ${catsHtml}
+                ${selectedHtml}
+                <button class="btn-full btn-primary" id="confirmFeelings">确认</button>
+                <button class="btn-full btn-secondary" id="backDesc">返回</button>
+            `;
+            document.querySelectorAll(".choice-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const wantFeeling = btn.dataset.want;
+                    if (tempSelectedFeelings.includes(wantFeeling)) {
+                        tempSelectedFeelings = tempSelectedFeelings.filter(f => f !== wantFeeling);
+                        btn.classList.remove("selected");
+                    } else {
+                        tempSelectedFeelings.push(wantFeeling);
+                        btn.classList.add("selected");
+                    }
+                    renderModalByStep("selectFeelings");
+                });
+            });
+            document.querySelectorAll(".emotion-bubble").forEach(b => b.addEventListener("click", () => {
+                const em = b.dataset.emotion;
+                tempSelectedFeelings = tempSelectedFeelings.includes(em) ? tempSelectedFeelings.filter(f => f !== em) : [...tempSelectedFeelings, em];
+                renderModalByStep("selectFeelings");
+            }));
+            document.getElementById("addCustom")?.addEventListener("click", () => {
+                const custom = document.getElementById("customInput").value.trim();
+                if (custom && !tempSelectedFeelings.includes(custom)) {
+                    tempSelectedFeelings.push(custom);
+                    document.getElementById("customInput").value = "";
+                    renderModalByStep("selectFeelings");
+                } else if (custom) alert("感受已存在");
+            });
+            document.querySelectorAll(".remove-feeling").forEach(b => b.addEventListener("click", (e) => {
+                const feeling = b.dataset.feeling;
+                tempSelectedFeelings = tempSelectedFeelings.filter(f => f !== feeling);
+                const wantBtn = document.querySelector(`.choice-btn[data-want="${escapeHtml(feeling)}"]`);
+                if (wantBtn) wantBtn.classList.remove("selected");
+                renderModalByStep("selectFeelings");
+            }));
+            document.getElementById("confirmFeelings")?.addEventListener("click", () => {
+                if (!tempSelectedFeelings.length) { alert("请选择感受"); return; }
+                currentEditingEvent.pendingFeelings = [...new Set([...currentEditingEvent.pendingFeelings, ...tempSelectedFeelings])];
+                currentEditingEvent.completed = false;
+                saveEvents();
+                renderModalByStep("chooseRelease");
+            });
+            document.getElementById("backDesc")?.addEventListener("click", () => renderModalByStep("description"));
+        }
+        else if (step === "chooseRelease") {
+            const pending = currentEditingEvent.pendingFeelings;
+            if (!pending.length) { currentEditingEvent.completed = true; saveEvents(); closeModal(); renderEventsList(); return; }
+            // 构建列表，但不再绑定重新渲染事件，而是原地更新
+            const releaseHtml = pending.map(em => `<div class="release-bubble ${tempReleaseSelection.includes(em) ? 'selected' : ''}" data-emotion="${escapeHtml(em)}"><span>🕊️ ${escapeHtml(em)}</span><span class="release-icon">${tempReleaseSelection.includes(em) ? '✓' : '○'}</span></div>`).join("");
+            mc.innerHTML = `
+                <div class="modal-header"><span>我允许它离开</span><button onclick="closeModal()">✕</button></div>
+                <div class="release-grid" id="releaseGrid">${releaseHtml}</div>
+                <button class="btn-full btn-primary" id="releaseBtn">释放所选</button>
+                <button class="btn-full btn-warning" id="postponeBtn">我允许它存在</button>
+                <button class="btn-full btn-secondary" id="backSelect">返回</button>
+            `;
+            // 绑定事件 - 原地切换选中状态，不重新渲染整个列表
+            const releaseBubbles = document.querySelectorAll(".release-bubble");
+            releaseBubbles.forEach(bubble => {
+                bubble.addEventListener("click", () => {
+                    const emotion = bubble.dataset.emotion;
+                    const isSelected = tempReleaseSelection.includes(emotion);
+                    if (isSelected) {
+                        tempReleaseSelection = tempReleaseSelection.filter(f => f !== emotion);
+                        bubble.classList.remove("selected");
+                        bubble.querySelector(".release-icon").textContent = "○";
+                    } else {
+                        tempReleaseSelection.push(emotion);
+                        bubble.classList.add("selected");
+                        bubble.querySelector(".release-icon").textContent = "✓";
+                    }
+                });
+            });
+            document.getElementById("releaseBtn")?.addEventListener("click", () => {
+                const released = tempReleaseSelection.filter(f => pending.includes(f));
+                const remained = pending.filter(f => !released.includes(f));
+                addReleaseRecord(currentEditingEvent.id, currentEditingEvent.description, released, remained);
+                currentEditingEvent.releasedFeelings.push(...released);
+                currentEditingEvent.pendingFeelings = remained;
+                currentEditingEvent.completed = !remained.length;
+                saveEvents();
+                if (!remained.length) { alert("全部释放完成 🎉"); closeModal(); }
+                else renderModalByStep("remainFeelings");
+                renderEventsList();
+            });
+            document.getElementById("postponeBtn")?.addEventListener("click", () => renderModalByStep("postponeTime"));
+            document.getElementById("backSelect")?.addEventListener("click", () => renderModalByStep("selectFeelings"));
+        }
+        else if (step === "remainFeelings") {
+            const remained = currentEditingEvent.pendingFeelings;
+            mc.innerHTML = `
+                <div class="modal-header"><span>剩余感受</span><button onclick="closeModal()">✕</button></div>
+                <div class="remain-card"><div>🕊️</div><div>还有 ${remained.length} 种</div><div style="font-size:0.7rem">${remained.map(f => `「${escapeHtml(f)}」`).join(" ")}</div></div>
+                <button class="btn-full btn-primary" id="continueBtn">继续释放</button>
+                <button class="btn-full btn-warning" id="postponeRemain">我允许它存在</button>
+            `;
+            document.getElementById("continueBtn")?.addEventListener("click", () => { tempReleaseSelection = [...remained]; renderModalByStep("chooseRelease"); });
+            document.getElementById("postponeRemain")?.addEventListener("click", () => renderModalByStep("postponeTime"));
+        }
+        else if (step === "postponeTime") {
+            const remained = currentEditingEvent.pendingFeelings;
+            let selected = null;
+            mc.innerHTML = `
+                <div class="modal-header"><span>你决定什么时候让它离开？</span><button onclick="closeModal()">✕</button></div>
+                <div class="time-options"><div class="time-buttons">${[10,30,60,180,720,1440,4320,10080].map(m => `<button class="time-btn" data-m="${m}">${m<60?m+"分":m<1440?m/60+"小时":m/1440+"天"}</button>`).join("")}</div><div class="reminder-note" id="timeNote">✨ 到时间后会自动放飞情绪</div></div>
+                <button class="btn-full btn-primary" id="setAutoReleaseBtn">确认 · 到时间自动放飞</button>
+                <button class="btn-full btn-secondary" id="exitBtn">结束</button>
+                <button class="btn-full btn-secondary" id="backRemain">返回</button>
+            `;
+            document.querySelectorAll(".time-btn").forEach(b => b.addEventListener("click", () => {
+                document.querySelectorAll(".time-btn").forEach(btn => btn.classList.remove("selected"));
+                b.classList.add("selected");
+                selected = parseInt(b.dataset.m);
+                document.getElementById("timeNote").innerHTML = `⏰ 已选择 ${b.innerText} 后自动放飞`;
+            }));
+            document.getElementById("setAutoReleaseBtn")?.addEventListener("click", () => {
+                if (!selected) { alert("请选择时间"); return; }
+                saveAutoReleaseTask(currentEditingEvent.id, selected);
+                alert(`✨ 已设置 ${selected<60?selected+"分钟":selected<1440?selected/60+"小时":selected/1440+"天"} 后自动放飞情绪`);
+                closeModal();
+            });
+            document.getElementById("exitBtn")?.addEventListener("click", () => closeModal());
+            document.getElementById("backRemain")?.addEventListener("click", () => renderModalByStep("remainFeelings"));
+        }
+    }
+
+    // ---------- UI 渲染 ----------
+    function renderCategoryFilter() {
+        const container = document.getElementById("categoryFilter");
+        const allBtn = `<button class="filter-chip ${currentCategoryFilter === "all" ? 'active' : ''}" data-cat="all">全部</button>`;
+        const catBtns = categories.map(cat => `<button class="filter-chip ${currentCategoryFilter === cat.id ? 'active' : ''}" data-cat="${cat.id}" style="border-color:${cat.color}; color:${cat.color}">${cat.name}</button>`).join("");
+        container.innerHTML = allBtn + catBtns;
+        container.querySelectorAll(".filter-chip").forEach(btn => btn.addEventListener("click", () => {
+            currentCategoryFilter = btn.dataset.cat;
+            renderCategoryFilter();
+            renderEventsList();
+        }));
+    }
+    function renderEventsList() {
+        const filtered = currentCategoryFilter === "all" ? events : events.filter(e => e.categoryId === currentCategoryFilter);
+        const container = document.getElementById("eventsContainer");
+        if (!filtered.length) {
+            container.innerHTML = `<div class="empty-state"><p>🕊️ 没有事件，点击「新事件」开始</p></div>`;
+            return;
+        }
+        container.innerHTML = filtered.map(e => {
+            const cat = categories.find(c => c.id === e.categoryId) || { name: "未分类", color: "#bcafa2" };
+            return `<div class="event-card" style="color:${cat.color}" data-id="${e.id}">
+                <div class="event-header">
+                    <div class="event-title">${escapeHtml(e.description?.substring(0, 40) || "未命名")}</div>
+                    <span class="event-cat-name" style="background:${cat.color}20; color:${cat.color}" data-id="${e.id}" data-cat="${cat.id}">${cat.name}</span>
+                </div>
+                <div class="event-preview"><span>🕊️ ${e.releasedFeelings.length}</span><span>🌿 ${e.pendingFeelings.length}</span></div>
+                <div class="event-actions">
+                    <button class="btn-small primary" onclick="continueEvent('${e.id}')">继续</button>
+                    <button class="btn-small" onclick="deleteEvent('${e.id}')">删除</button>
+                    <button class="btn-small icon-only" onclick="showChangeCatModal('${e.id}')" title="换分类">📁</button>
+                </div>
+            </div>`;
+        }).join("");
+        document.querySelectorAll('.event-cat-name').forEach(el => {
+            el.addEventListener('click', (e) => { e.stopPropagation(); showChangeCatModal(el.dataset.id); });
+        });
+        document.querySelectorAll('.event-card').forEach(c => c.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('btn-small') && !e.target.classList.contains('event-cat-name')) continueEvent(c.dataset.id);
+        }));
+    }
+    function showChangeCatModal(eventId) {
+        const event = events.find(e => e.id === eventId);
+        if (!event) return;
+        const modal = document.getElementById("catManageModal");
+        const content = document.getElementById("catManageContent");
+        function render() {
+            content.innerHTML = `
+                <div class="modal-header"><span>📁 切换分类</span><button onclick="closeCatManage()">✕</button></div>
+                <div style="margin: 1rem 0;"><div style="font-size:0.8rem; margin-bottom:0.8rem;">当前事件：${escapeHtml(event.description?.substring(0, 30) || "未命名")}</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" id="catSelectListChange"></div></div>
+                <button class="btn-full btn-secondary" id="closeChangeBtn">取消</button>
+            `;
+            const listDiv = document.getElementById("catSelectListChange");
+            listDiv.innerHTML = categories.map(cat => `
+                <button class="filter-chip ${event.categoryId === cat.id ? 'active' : ''}" data-cat="${cat.id}" style="border-color:${cat.color}; color:${cat.color}; background:${event.categoryId === cat.id ? cat.color : 'none'}; color:${event.categoryId === cat.id ? 'white' : cat.color}">${cat.name}</button>
+            `).join("");
+            listDiv.querySelectorAll("button").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const newCatId = btn.dataset.cat;
+                    if (newCatId !== event.categoryId) {
+                        changeEventCategory(event.id, newCatId);
+                        alert(`已切换到分类「${categories.find(c=>c.id===newCatId).name}」`);
+                    }
+                    closeCatManage();
+                });
+            });
+            document.getElementById("closeChangeBtn")?.addEventListener("click", () => closeCatManage());
+        }
+        render();
+        modal.classList.add("active");
+    }
+    function renderHistoryList() {
+        const container = document.getElementById("historyList");
+        if (!releaseHistory.length) { container.innerHTML = '<div class="empty-state">暂无记录</div>'; return; }
+        container.innerHTML = releaseHistory.map(r => `<div class="history-item"><div style="color:#bcafa2">${r.date}</div><div>${escapeHtml(r.description)}</div><div>🕊️ ${r.released?.join("、") || "无"}</div><div>🌿 ${r.remained?.join("、") || "全部释放"}</div></div>`).join("");
+    }
+    function switchTab(tab) {
+        currentTab = tab;
+        const ev = document.getElementById("eventsContainer");
+        const hist = document.getElementById("historyContainer");
+        document.querySelectorAll(".nav-item").forEach(i => i.classList.toggle("active", i.dataset.tab === tab));
+        if (tab === "events") { ev.style.display = "flex"; hist.style.display = "none"; renderEventsList(); }
+        else { ev.style.display = "none"; hist.style.display = "block"; renderHistoryList(); }
+    }
+
+    // ---------- 分类管理模态框 ----------
+    function openCatManage() {
+        const modal = document.getElementById("catManageModal");
+        const content = document.getElementById("catManageContent");
+        function renderManage() {
+            content.innerHTML = `
+                <div class="modal-header"><span>📁 管理分类</span><button onclick="closeCatManage()">✕</button></div>
+                <div class="cat-manage-list" id="catManageList"></div>
+                <div class="add-cat-form">
+                    <input type="text" id="newCatName" placeholder="新分类名称">
+                    <div class="color-preview" id="newCatColor" style="background:#e07c4c;"></div>
+                    <div class="color-palette" id="colorPalette"></div>
+                    <button class="btn-small primary" id="addCatBtn" style="margin-top:8px;">添加</button>
+                </div>
+                <button class="btn-full btn-secondary" id="closeManageBtn">关闭</button>
+            `;
+            const palette = document.getElementById("colorPalette");
+            palette.innerHTML = PRESET_COLORS.map(col => `<div class="palette-color" style="background:${col};" data-color="${col}"></div>`).join("");
+            palette.querySelectorAll(".palette-color").forEach(div => {
+                div.addEventListener("click", () => document.getElementById("newCatColor").style.backgroundColor = div.dataset.color);
+            });
+            const listDiv = document.getElementById("catManageList");
+            listDiv.innerHTML = categories.map((cat, idx) => `
+                <div class="cat-item">
+                    <div class="cat-color" style="background:${cat.color}; border-color:${cat.color}" data-id="${cat.id}"></div>
+                    <input class="cat-name" value="${escapeHtml(cat.name)}" data-id="${cat.id}" style="flex:1; border:none; background:#faf8f5; padding:0.2rem;">
+                    <div class="cat-actions">
+                        <button class="change-color" data-id="${cat.id}">🎨</button>
+                        <button class="delete-cat" data-id="${cat.id}" ${categories.length <= 1 ? 'disabled style="opacity:0.3"' : ''}>🗑️</button>
+                    </div>
+                </div>
+            `).join("");
+            listDiv.querySelectorAll(".cat-color").forEach(colorDiv => {
+                colorDiv.addEventListener("click", (e) => {
+                    const catId = colorDiv.dataset.id;
+                    const cat = categories.find(c => c.id === catId);
+                    if (!cat) return;
+                    const colorPaletteDiv = document.createElement("div");
+                    colorPaletteDiv.className = "color-palette";
+                    colorPaletteDiv.style.position = "absolute";
+                    colorPaletteDiv.style.background = "white";
+                    colorPaletteDiv.style.border = "1px solid #e0d8d0";
+                    colorPaletteDiv.style.borderRadius = "1rem";
+                    colorPaletteDiv.style.padding = "0.5rem";
+                    colorPaletteDiv.style.zIndex = "1001";
+                    colorPaletteDiv.style.display = "flex";
+                    colorPaletteDiv.style.flexWrap = "wrap";
+                    colorPaletteDiv.style.gap = "0.5rem";
+                    colorPaletteDiv.style.width = "160px";
+                    PRESET_COLORS.forEach(col => {
+                        const swatch = document.createElement("div");
+                        swatch.style.width = "28px";
+                        swatch.style.height = "28px";
+                        swatch.style.borderRadius = "50%";
+                        swatch.style.backgroundColor = col;
+                        swatch.style.cursor = "pointer";
+                        swatch.addEventListener("click", () => {
+                            cat.color = col;
+                            saveCategories();
+                            renderManage();
+                            renderCategoryFilter();
+                            renderEventsList();
+                            colorPaletteDiv.remove();
+                        });
+                        colorPaletteDiv.appendChild(swatch);
+                    });
+                    const rect = colorDiv.getBoundingClientRect();
+                    colorPaletteDiv.style.position = "fixed";
+                    colorPaletteDiv.style.top = rect.bottom + 5 + "px";
+                    colorPaletteDiv.style.left = rect.left + "px";
+                    document.body.appendChild(colorPaletteDiv);
+                    const removeOnClickOutside = (e) => {
+                        if (!colorPaletteDiv.contains(e.target)) {
+                            colorPaletteDiv.remove();
+                            document.removeEventListener("click", removeOnClickOutside);
+                        }
+                    };
+                    setTimeout(() => document.addEventListener("click", removeOnClickOutside), 10);
+                });
+            });
+            listDiv.querySelectorAll(".cat-name").forEach(input => {
+                input.addEventListener("change", (e) => {
+                    const id = input.dataset.id;
+                    const newName = input.value.trim();
+                    if (newName) {
+                        const cat = categories.find(c => c.id === id);
+                        if (cat) cat.name = newName;
+                        saveCategories();
+                        renderManage();
+                        renderCategoryFilter();
+                        renderEventsList();
+                    }
+                });
+            });
+            listDiv.querySelectorAll(".change-color").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.id;
+                    const cat = categories.find(c => c.id === id);
+                    if (!cat) return;
+                    const colorPaletteDiv = document.createElement("div");
+                    colorPaletteDiv.className = "color-palette";
+                    colorPaletteDiv.style.position = "absolute";
+                    colorPaletteDiv.style.background = "white";
+                    colorPaletteDiv.style.border = "1px solid #e0d8d0";
+                    colorPaletteDiv.style.borderRadius = "1rem";
+                    colorPaletteDiv.style.padding = "0.5rem";
+                    colorPaletteDiv.style.zIndex = "1001";
+                    colorPaletteDiv.style.display = "flex";
+                    colorPaletteDiv.style.flexWrap = "wrap";
+                    colorPaletteDiv.style.gap = "0.5rem";
+                    colorPaletteDiv.style.width = "160px";
+                    PRESET_COLORS.forEach(col => {
+                        const swatch = document.createElement("div");
+                        swatch.style.width = "28px";
+                        swatch.style.height = "28px";
+                        swatch.style.borderRadius = "50%";
+                        swatch.style.backgroundColor = col;
+                        swatch.style.cursor = "pointer";
+                        swatch.addEventListener("click", () => {
+                            cat.color = col;
+                            saveCategories();
+                            renderManage();
+                            renderCategoryFilter();
+                            renderEventsList();
+                            colorPaletteDiv.remove();
+                        });
+                        colorPaletteDiv.appendChild(swatch);
+                    });
+                    const rect = btn.getBoundingClientRect();
+                    colorPaletteDiv.style.position = "fixed";
+                    colorPaletteDiv.style.top = rect.bottom + 5 + "px";
+                    colorPaletteDiv.style.left = rect.left + "px";
+                    document.body.appendChild(colorPaletteDiv);
+                    const removeOnClickOutside = (e) => {
+                        if (!colorPaletteDiv.contains(e.target)) {
+                            colorPaletteDiv.remove();
+                            document.removeEventListener("click", removeOnClickOutside);
+                        }
+                    };
+                    setTimeout(() => document.addEventListener("click", removeOnClickOutside), 10);
+                });
+            });
+            listDiv.querySelectorAll(".delete-cat").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (categories.length <= 1) return;
+                    const id = btn.dataset.id;
+                    categories = categories.filter(c => c.id !== id);
+                    if (categories.length) {
+                        events.forEach(e => { if (e.categoryId === id) e.categoryId = categories[0].id; });
+                    }
+                    saveCategories();
+                    saveEvents();
+                    renderManage();
+                    renderCategoryFilter();
+                    renderEventsList();
+                });
+            });
+            document.getElementById("addCatBtn")?.addEventListener("click", () => {
+                const name = document.getElementById("newCatName").value.trim();
+                const color = document.getElementById("newCatColor").style.backgroundColor;
+                if (!name) { alert("请输入分类名称"); return; }
+                const newId = "cat_" + Date.now();
+                categories.push({ id: newId, name: name, color: color });
+                saveCategories();
+                renderManage();
+                renderCategoryFilter();
+                renderEventsList();
+                document.getElementById("newCatName").value = "";
+            });
+            // 强化关闭按钮事件，确保能关闭模态框
+            const closeBtn = document.getElementById("closeManageBtn");
+            if (closeBtn) {
+                closeBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    closeCatManage();
+                });
+            }
+        }
+        renderManage();
+        modal.classList.add("active");
+    }
+    function closeCatManage() {
+        const modal = document.getElementById("catManageModal");
+        if (modal) {
+            modal.classList.remove("active");
+            // 移除可能残留的内联样式，确保下次正常显示
+            modal.style.display = "";
+        }
+    }
+
+    function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // 全局函数供按钮调用
+    window.continueEvent = function(id) { const e = events.find(e => e.id === id); if(e) openEventModal(e, "selectFeelings"); };
+    window.deleteEvent = deleteEvent;
+    window.showChangeCatModal = showChangeCatModal;
+
+    // ---------- 启动 ----------
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById("splashScreen").classList.add("fade-out");
+            document.getElementById("mainContent").classList.add("visible");
+            setTimeout(() => document.getElementById("splashScreen")?.remove(), 500);
+        }, 800);
+        initCategories();
+        loadEvents();
+        loadHistory();
+        loadAutoReleaseTasks();
+        renderCategoryFilter();
+        renderEventsList();
+        renderHistoryList();
+        document.getElementById("newEventBtn")?.addEventListener("click", createNewEvent);
+        document.getElementById("manageCatBtn")?.addEventListener("click", openCatManage);
+        document.querySelectorAll(".nav-item").forEach(i => i.addEventListener("click", () => switchTab(i.dataset.tab)));
+        document.getElementById("eventModal")?.addEventListener("click", (e) => { if(e.target === document.getElementById("eventModal")) closeModal(); });
+        document.getElementById("catManageModal")?.addEventListener("click", (e) => { if(e.target === document.getElementById("catManageModal")) closeCatManage(); });
+        switchTab("events");
+    });
+</script>
+</body>
+</html>
